@@ -1,0 +1,140 @@
+<div class="employees-management animate-fade-in">
+  
+  <!-- Page Header -->
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+    <div>
+      <h1 class="m-0 fs-4 fw-bold text-dark">Employee Directory</h1>
+      <p class="text-muted fs-8 m-0">View directory directory and add new employee accounts with automated leave balances</p>
+    </div>
+    <button (click)="toggleAddForm()" class="lms-btn lms-btn-primary fs-8 py-2">
+      <span class="material-symbols-outlined fs-5">
+        {{ isFormOpen() ? 'close' : 'person_add' }}
+      </span>
+      <span>{{ isFormOpen() ? 'Cancel' : 'Add Employee' }}</span>
+    </button>
+  </div>
+
+  <!-- Add Employee Inline form drawer -->
+  <div class="lms-card p-4 mb-4 animate-fade-in shadow-sm" *ngIf="isFormOpen()">
+    <h4 class="fs-6 fw-bold mb-3 border-bottom pb-2">Add New Employee Account</h4>
+    
+    <form [formGroup]="empForm" (ngSubmit)="onSubmit()">
+      <div class="row g-3">
+        <div class="col-12 col-sm-6 col-md-4">
+          <label class="form-label fs-8 fw-bold text-muted text-uppercase mb-1">Full Name</label>
+          <input type="text" formControlName="name" class="form-control py-2 fs-7 border-light-subtle" placeholder="e.g. Robert Downy" />
+        </div>
+        
+        <div class="col-12 col-sm-6 col-md-4">
+          <label class="form-label fs-8 fw-bold text-muted text-uppercase mb-1">Work Email</label>
+          <input type="email" formControlName="email" class="form-control py-2 fs-7 border-light-subtle" placeholder="robert@company.com" />
+        </div>
+        
+        <div class="col-12 col-sm-6 col-md-4">
+          <label class="form-label fs-8 fw-bold text-muted text-uppercase mb-1">Designation</label>
+          <input type="text" formControlName="designation" class="form-control py-2 fs-7 border-light-subtle" placeholder="e.g. Lead QA Engineer" />
+        </div>
+
+        <div class="col-12 col-sm-6 col-md-4">
+          <label class="form-label fs-8 fw-bold text-muted text-uppercase mb-1">Department</label>
+          <select formControlName="department" class="form-select py-2 fs-7 border-light-subtle">
+            <option value="" disabled>Select Department</option>
+            <option value="Technology">Technology</option>
+            <option value="Design">Design</option>
+            <option value="Human Resources">Human Resources</option>
+          </select>
+        </div>
+
+        <div class="col-12 col-sm-6 col-md-4">
+          <label class="form-label fs-8 fw-bold text-muted text-uppercase mb-1">Role Type</label>
+          <select formControlName="role" class="form-select py-2 fs-7 border-light-subtle">
+            <option value="employee">Employee</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+
+        <div class="col-12 col-sm-6 col-md-4 d-flex align-items-end">
+          <button type="submit" class="lms-btn lms-btn-primary w-100 py-2 fs-7 text-uppercase" [disabled]="isLoading()">
+            <span class="spinner-border spinner-border-sm me-2" role="status" *ngIf="isLoading()"></span>
+            <span>Save Account</span>
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Employees Directory Table -->
+  <div class="lms-card p-0 overflow-hidden">
+    <div class="p-3 border-bottom d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div class="input-group search-input-group w-100" style="max-width: 320px;">
+        <span class="input-group-text bg-white border-end-0 border-light-subtle py-2">
+          <span class="material-symbols-outlined text-muted fs-5">search</span>
+        </span>
+        <input type="text" 
+               [ngModel]="searchQuery()" 
+               (ngModelChange)="searchQuery.set($event)" 
+               placeholder="Search employee by name, design..." 
+               class="form-control border-start-0 border-light-subtle py-2 fs-7 bg-white text-dark" />
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table align-middle border-0 m-0 text-nowrap">
+        <thead>
+          <tr class="bg-light">
+            <th class="border-0 py-3.5 ps-4 fs-8 text-muted">EMPLOYEE</th>
+            <th class="border-0 py-3.5 fs-8 text-muted">EMAIL</th>
+            <th class="border-0 py-3.5 fs-8 text-muted">DEPARTMENT</th>
+            <th class="border-0 py-3.5 fs-8 text-muted">ROLE</th>
+            <th class="border-0 py-3.5 fs-8 text-muted">JOINED DATE</th>
+            <th class="border-0 py-3.5 fs-8 text-muted text-center pe-4">ACTION</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+          <tr *ngIf="filteredEmployees().length === 0">
+            <td colspan="6" class="text-center py-5 text-muted">No employees found matching criteria.</td>
+          </tr>
+
+          <tr *ngFor="let emp of filteredEmployees()" class="hover-row">
+            <td class="py-3 ps-4">
+              <div class="d-flex align-items-center gap-2">
+                <img [src]="emp.avatar" alt="Avatar" class="avatar-sm rounded-circle border" />
+                <div>
+                  <span class="d-block fw-bold fs-7 text-dark">{{ emp.name }}</span>
+                  <small class="text-muted fs-8">{{ emp.designation }}</small>
+                </div>
+              </div>
+            </td>
+            
+            <td class="py-3 fs-7 text-dark">{{ emp.email }}</td>
+            
+            <td class="py-3">
+              <span class="badge bg-light text-dark border fs-8 px-3.5 py-1.5 rounded-pill">{{ emp.department }}</span>
+            </td>
+            
+            <td class="py-3 text-capitalize fs-7">
+              <span class="badge" [class.bg-primary-subtle]="emp.role === 'admin'" [class.text-primary-emphasis]="emp.role === 'admin'"
+                                   [class.bg-secondary-subtle]="emp.role === 'employee'" [class.text-secondary-emphasis]="emp.role === 'employee'">
+                {{ emp.role }}
+              </span>
+            </td>
+
+            <td class="py-3 fs-7 text-muted">{{ emp.joinDate }}</td>
+
+            <td class="py-3 pe-4 text-center">
+              <button (click)="onDelete(emp.id)" 
+                      class="btn btn-sm btn-outline-danger border-0 rounded-circle p-1.5 hover-lift" 
+                      [disabled]="emp.id === 'ADM001'"
+                      title="Delete Employee Account">
+                <span class="material-symbols-outlined fs-5 d-flex align-items-center justify-content-center">delete</span>
+              </button>
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>

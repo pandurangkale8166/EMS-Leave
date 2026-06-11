@@ -1,0 +1,221 @@
+<div class="employee-dashboard animate-fade-in">
+  
+  <!-- Welcome Header -->
+  <div class="welcome-section mb-4 p-4 rounded-4 d-flex align-items-center justify-content-between">
+    <div>
+      <h1 class="m-0 fs-3 fw-bold text-dark">Dashboard</h1>
+      <p class="text-muted m-0 mt-1">Welcome back, <strong class="text-primary">{{ user()?.name }}</strong>! Here's what's happening with your leaves.</p>
+    </div>
+    <a routerLink="/employee/apply-leave" class="lms-btn lms-btn-primary d-none d-sm-inline-flex">
+      <span class="material-symbols-outlined fs-5">add</span>
+      <span>Apply Leave</span>
+    </a>
+  </div>
+
+  <!-- Statistics KPI Cards -->
+  <div class="row g-4 mb-4">
+    <div class="col-6 col-lg-3" *ngFor="let card of kpiCards()">
+      <div class="lms-card hover-lift h-100 d-flex align-items-center p-3 gap-3">
+        <div class="kpi-icon-box" [ngClass]="card.class">
+          <span class="material-symbols-outlined">{{ card.icon }}</span>
+        </div>
+        <div>
+          <span class="text-muted fs-8 fw-semibold d-block text-uppercase letter-spacing-1">{{ card.title }}</span>
+          <h2 class="m-0 fs-2 fw-bold text-dark mt-1">{{ card.value }}</h2>
+          <small class="text-muted fs-9 d-block mt-1">{{ card.subtitle }}</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts & Visual Metrics -->
+  <div class="row g-4 mb-4">
+    <!-- Leave Balance (Visual Progress Bars) -->
+    <div class="col-12 col-lg-5">
+      <div class="lms-card h-100">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h4 class="fs-6 m-0 fw-bold">Leave Balance</h4>
+          <a routerLink="/employee/leave-history" class="text-primary text-decoration-none fs-8 fw-semibold">View Full History</a>
+        </div>
+        
+        <div class="balance-bars">
+          <div class="balance-item mb-3" *ngFor="let bal of balances()">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div>
+                <h5 class="fs-8 fw-bold m-0 text-dark">{{ bal.leaveType }}</h5>
+                <small class="text-muted fs-9">Allotted: {{ bal.allotted }} days</small>
+              </div>
+              <div class="text-end">
+                <span class="text-dark fw-bold fs-7">{{ bal.used }} / {{ bal.allotted }}</span>
+                <span class="text-muted fs-9 ms-1">Used</span>
+              </div>
+            </div>
+            <div class="progress-bar-container">
+              <div class="progress-bar-fill" 
+                   [style.width.%]="(bal.used / bal.allotted) * 100" 
+                   [ngClass]="getLeaveTypeClass(bal.leaveType)">
+              </div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-1">
+              <small class="text-muted fs-9">{{ bal.remaining }} days available</small>
+              <span class="lms-badge" [ngClass]="getLeaveBadgeClass(bal.remaining)">
+                {{ bal.remaining > 2 ? 'Healthy' : 'Low' }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom SVG Trend Curve Chart (SaaS Dashboard Look) -->
+    <div class="col-12 col-lg-7">
+      <div class="lms-card h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h4 class="fs-6 m-0 fw-bold">Leave Trend (This Year)</h4>
+          <div class="d-flex gap-3 fs-9 fw-semibold text-muted">
+            <span class="d-flex align-items-center gap-1">
+              <span class="chart-legend-bullet legend-taken"></span> Taken Leaves
+            </span>
+            <span class="d-flex align-items-center gap-1">
+              <span class="chart-legend-bullet legend-approved"></span> Approved Leaves
+            </span>
+          </div>
+        </div>
+        
+        <!-- SVG Interactive Chart Container -->
+        <div class="svg-chart-container py-3">
+          <svg viewBox="0 0 500 180" class="w-100 h-100">
+            <!-- Gradients Definitions -->
+            <defs>
+              <linearGradient id="gradTaken" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#4F46E5" stop-opacity="0.2"/>
+                <stop offset="100%" stop-color="#4F46E5" stop-opacity="0.0"/>
+              </linearGradient>
+              <linearGradient id="gradApproved" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#22C55E" stop-opacity="0.2"/>
+                <stop offset="100%" stop-color="#22C55E" stop-opacity="0.0"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Grid Lines -->
+            <line x1="30" y1="30" x2="480" y2="30" stroke="rgba(226, 232, 240, 0.5)" stroke-dasharray="4"/>
+            <line x1="30" y1="75" x2="480" y2="75" stroke="rgba(226, 232, 240, 0.5)" stroke-dasharray="4"/>
+            <line x1="30" y1="120" x2="480" y2="120" stroke="rgba(226, 232, 240, 0.5)" stroke-dasharray="4"/>
+            <line x1="30" y1="150" x2="480" y2="150" stroke="rgba(226, 232, 240, 0.8)"/>
+
+            <!-- Y-Axis Labels -->
+            <text x="15" y="34" class="chart-label">8</text>
+            <text x="15" y="79" class="chart-label">5</text>
+            <text x="15" y="124" class="chart-label">2</text>
+            <text x="15" y="154" class="chart-label">0</text>
+
+            <!-- Gradient Fills under paths -->
+            <path d="M 30,150 L 30,120 Q 75,70 120,95 T 210,50 T 300,105 T 390,75 T 480,90 L 480,150 Z" fill="url(#gradTaken)"/>
+            <path d="M 30,150 L 30,140 Q 75,110 120,130 T 210,95 T 300,135 T 390,110 T 480,120 L 480,150 Z" fill="url(#gradApproved)"/>
+
+            <!-- Curves -->
+            <!-- Curve 1: Taken Leaves (Indigo) -->
+            <path d="M 30,120 Q 75,70 120,95 T 210,50 T 300,105 T 390,75 T 480,90" 
+                  fill="none" 
+                  stroke="#4F46E5" 
+                  stroke-width="3" 
+                  stroke-linecap="round"/>
+            
+            <!-- Curve 2: Approved Leaves (Green) -->
+            <path d="M 30,140 Q 75,110 120,130 T 210,95 T 300,135 T 390,110 T 480,120" 
+                  fill="none" 
+                  stroke="#22C55E" 
+                  stroke-width="2.5" 
+                  stroke-linecap="round"/>
+
+            <!-- Data point dots & animations -->
+            <circle cx="120" cy="95" r="4" fill="#4F46E5" stroke="#FFFFFF" stroke-width="2"/>
+            <circle cx="210" cy="50" r="5" fill="#4F46E5" stroke="#FFFFFF" stroke-width="2" class="pulse-point"/>
+            <circle cx="390" cy="75" r="4" fill="#4F46E5" stroke="#FFFFFF" stroke-width="2"/>
+            
+            <circle cx="120" cy="130" r="4" fill="#22C55E" stroke="#FFFFFF" stroke-width="2"/>
+            <circle cx="210" cy="95" r="4" fill="#22C55E" stroke="#FFFFFF" stroke-width="2"/>
+            <circle cx="390" cy="110" r="4" fill="#22C55E" stroke="#FFFFFF" stroke-width="2"/>
+
+            <!-- X Axis Labels (Months) -->
+            <text x="30" y="170" class="chart-label">Jan</text>
+            <text x="120" y="170" class="chart-label">Mar</text>
+            <text x="210" y="170" class="chart-label">May</text>
+            <text x="300" y="170" class="chart-label">Jul</text>
+            <text x="390" y="170" class="chart-label">Sep</text>
+            <text x="480" y="170" class="chart-label">Nov</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Requests and Upcoming Holidays -->
+  <div class="row g-4">
+    <!-- Recent Leave Requests Table -->
+    <div class="col-12 col-lg-8">
+      <div class="lms-card h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h4 class="fs-6 m-0 fw-bold">Recent Leave Requests</h4>
+          <a routerLink="/employee/leave-history" class="lms-btn lms-btn-secondary fs-8 py-1 px-3">View All</a>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table align-middle border-0 m-0 text-nowrap">
+            <thead>
+              <tr class="bg-light">
+                <th class="border-0 py-3 fs-8 text-muted">LEAVE TYPE</th>
+                <th class="border-0 py-3 fs-8 text-muted">FROM DATE</th>
+                <th class="border-0 py-3 fs-8 text-muted">TO DATE</th>
+                <th class="border-0 py-3 fs-8 text-muted">DAYS</th>
+                <th class="border-0 py-3 fs-8 text-muted">STATUS</th>
+                <th class="border-0 py-3 fs-8 text-muted">APPLIED ON</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngIf="recentRequests().length === 0">
+                <td colspan="6" class="text-center text-muted py-4">No recent leave requests found.</td>
+              </tr>
+              <tr *ngFor="let req of recentRequests()" class="hover-bg-light">
+                <td class="py-3 fw-bold fs-7 text-dark">{{ req.leaveType }}</td>
+                <td class="py-3 fs-7 text-muted">{{ formatDate(req.fromDate) }}</td>
+                <td class="py-3 fs-7 text-muted">{{ formatDate(req.toDate) }}</td>
+                <td class="py-3 fs-7 fw-bold text-dark">{{ req.days }}</td>
+                <td class="py-3">
+                  <span class="lms-badge" [ngClass]="req.status">
+                    {{ req.status }}
+                  </span>
+                </td>
+                <td class="py-3 fs-7 text-muted">{{ formatDate(req.appliedOn) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upcoming Holidays List -->
+    <div class="col-12 col-lg-4">
+      <div class="lms-card h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h4 class="fs-6 m-0 fw-bold">Upcoming Holidays</h4>
+          <a routerLink="/employee/calendar" class="text-primary text-decoration-none fs-8 fw-semibold">View Calendar</a>
+        </div>
+
+        <div class="holiday-list">
+          <div class="quick-action-card border-light-subtle d-flex align-items-center gap-3 p-3 rounded-3 mb-2" *ngFor="let hol of upcomingHolidays()">
+            <div class="icon-wrapper bg-primary-subtle text-primary">
+              <span class="material-symbols-outlined fs-5">event_upcoming</span>
+            </div>
+            <div class="action-info">
+              <h5 class="fw-bold fs-7 m-0 text-dark">{{ hol.name }}</h5>
+              <p class="text-muted fs-8 m-0">{{ formatDate(hol.date) }}</p>
+            </div>
+            <span class="lms-badge info fs-9">{{ hol.type }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

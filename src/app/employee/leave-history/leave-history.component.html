@@ -1,0 +1,172 @@
+<div class="leave-history animate-fade-in">
+  
+  <!-- Page Header -->
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+    <div>
+      <h1 class="m-0 fs-4 fw-bold text-dark">Leave History</h1>
+      <p class="text-muted fs-8 m-0">View, search, and track all your submitted leave applications</p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <button (click)="exportData('Excel')" class="lms-btn lms-btn-secondary fs-8 py-2">
+        <span class="material-symbols-outlined fs-5">download</span> Export Excel
+      </button>
+      <a routerLink="/employee/apply-leave" class="lms-btn lms-btn-primary fs-8 py-2">
+        <span class="material-symbols-outlined fs-5">add</span> Apply Leave
+      </a>
+    </div>
+  </div>
+
+  <!-- Filters Toolbar -->
+  <div class="lms-card p-3 mb-4">
+    <div class="row g-3 align-items-center">
+      
+      <!-- Search Bar -->
+      <div class="col-12 col-md-4">
+        <div class="input-group search-input-group">
+          <span class="input-group-text bg-white border-end-0 border-light-subtle py-2">
+            <span class="material-symbols-outlined text-muted fs-5">search</span>
+          </span>
+          <input type="text" 
+                 [ngModel]="searchQuery()" 
+                 (ngModelChange)="searchQuery.set($event); currentPage.set(1)" 
+                 placeholder="Search reason or remarks..." 
+                 class="form-control border-start-0 border-light-subtle py-2 fs-7 bg-white text-dark" />
+        </div>
+      </div>
+
+      <!-- Leave Type Filter -->
+      <div class="col-6 col-md-3">
+        <select [ngModel]="selectedType()" (ngModelChange)="selectedType.set($event); currentPage.set(1)" class="form-select fs-7 py-2 border-light-subtle">
+          <option value="All">All Leave Types</option>
+          <option value="Annual Leave">Annual Leave</option>
+          <option value="Casual Leave">Casual Leave</option>
+          <option value="Sick Leave">Sick Leave</option>
+          <option value="Comp Off">Comp Off</option>
+        </select>
+      </div>
+
+      <!-- Status Filter -->
+      <div class="col-6 col-md-3">
+        <select [ngModel]="selectedStatus()" (ngModelChange)="selectedStatus.set($event); currentPage.set(1)" class="form-select fs-7 py-2 border-light-subtle">
+          <option value="All">All Statuses</option>
+          <option value="pending">Pending</option>
+          <option value="approved">Approved</option>
+          <option value="rejected">Rejected</option>
+        </select>
+      </div>
+
+      <!-- Year Filter -->
+      <div class="col-12 col-md-2">
+        <select [ngModel]="selectedYear()" (ngModelChange)="selectedYear.set($event); currentPage.set(1)" class="form-select fs-7 py-2 border-light-subtle">
+          <option value="All">All Years</option>
+          <option value="2026">2026</option>
+          <option value="2025">2025</option>
+        </select>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Table Section -->
+  <div class="lms-card p-0 overflow-hidden">
+    <div class="table-responsive">
+      <table class="table align-middle border-0 m-0 text-nowrap">
+        <thead>
+          <tr class="bg-light">
+            <th class="border-0 py-3.5 ps-4 fs-8 text-muted">LEAVE TYPE</th>
+            <th class="border-0 py-3.5 fs-8 text-muted">FROM DATE</th>
+            <th class="border-0 py-3.5 fs-8 text-muted">TO DATE</th>
+            <th class="border-0 py-3.5 fs-8 text-muted">DAYS</th>
+            <th class="border-0 py-3.5 fs-8 text-muted">APPLIED ON</th>
+            <th class="border-0 py-3.5 fs-8 text-muted">STATUS</th>
+            <th class="border-0 py-3.5 fs-8 text-muted">REASON</th>
+            <th class="border-0 py-3.5 fs-8 text-muted pe-4">HR REMARKS</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+          <!-- Empty State -->
+          <tr *ngIf="filteredRequests().length === 0">
+            <td colspan="8" class="text-center py-5 text-muted">
+              <span class="material-symbols-outlined fs-1 d-block mb-2">find_in_page</span>
+              <h6 class="fw-bold text-dark m-0">No matching requests found</h6>
+              <p class="fs-8 text-muted m-0 mt-1">Try adjusting your filters or search criteria.</p>
+            </td>
+          </tr>
+
+          <tr *ngFor="let req of paginatedRequests()" class="hover-row">
+            <!-- Leave Type -->
+            <td class="py-3 ps-4">
+              <div class="d-flex align-items-center gap-2">
+                <span class="bullet-type" [ngClass]="getLeaveTypeClass(req.leaveType)"></span>
+                <span class="fw-bold fs-7 text-dark">{{ req.leaveType }}</span>
+              </div>
+            </td>
+            
+            <!-- Dates -->
+            <td class="py-3 fs-7 text-muted">{{ formatDate(req.fromDate) }}</td>
+            <td class="py-3 fs-7 text-muted">{{ formatDate(req.toDate) }}</td>
+            
+            <!-- Days duration -->
+            <td class="py-3 fs-7 fw-bold text-dark">{{ req.days }} {{ req.days === 1 ? 'day' : 'days' }}</td>
+            
+            <!-- Applied Date -->
+            <td class="py-3 fs-7 text-muted">{{ formatDate(req.appliedOn) }}</td>
+            
+            <!-- Status badge -->
+            <td class="py-3">
+              <span class="lms-badge" [ngClass]="req.status">
+                <span class="material-symbols-outlined fs-9">
+                  {{ req.status === 'approved' ? 'check_circle' : req.status === 'pending' ? 'hourglass_empty' : 'cancel' }}
+                </span>
+                {{ req.status }}
+              </span>
+            </td>
+            
+            <!-- Reason details -->
+            <td class="py-3 fs-7 text-dark text-truncate" style="max-width: 220px;" [title]="req.reason">
+              {{ req.reason }}
+            </td>
+
+            <!-- Admin feedback / Comments or actions -->
+            <td class="py-3 pe-4 fs-7 text-muted">
+              <span *ngIf="req.status === 'rejected' && req.adminComment" class="text-danger-emphasis bg-danger-subtle px-2 py-1 rounded fs-8 d-inline-block" style="max-width: 200px; overflow: hidden; text-overflow: ellipsis;" [title]="req.adminComment">
+                <strong>HR:</strong> {{ req.adminComment }}
+              </span>
+              <span *ngIf="req.status === 'approved'" class="text-success-emphasis bg-success-subtle px-2 py-1 rounded fs-8 d-inline-block">
+                Verified
+              </span>
+              <span *ngIf="req.status === 'pending'" class="text-secondary fs-8 italic">
+                Awaiting Review
+              </span>
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination Controls Footer -->
+    <div class="d-flex align-items-center justify-content-between px-4 py-3 bg-light border-top flex-wrap gap-2" *ngIf="filteredRequests().length > 0">
+      <small class="text-muted fs-8">
+        Showing {{ startIndex() + 1 }} to {{ endIndex() }} of {{ filteredRequests().length }} entries
+      </small>
+      
+      <div class="pagination-buttons d-flex align-items-center gap-2">
+        <button class="btn btn-outline-secondary btn-sm border-light-subtle d-flex align-items-center" 
+                [disabled]="currentPage() === 1" 
+                (click)="changePage(currentPage() - 1)">
+          <span class="material-symbols-outlined fs-6">chevron_left</span>
+        </button>
+        <span class="fs-8 fw-semibold px-2">Page {{ currentPage() }} of {{ totalPages() }}</span>
+        <button class="btn btn-outline-secondary btn-sm border-light-subtle d-flex align-items-center" 
+                [disabled]="currentPage() === totalPages()" 
+                (click)="changePage(currentPage() + 1)">
+          <span class="material-symbols-outlined fs-6">chevron_right</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+</div>

@@ -1,0 +1,87 @@
+// Local stylesheet for Employee Dashboard Component
+.welcome-section {
+  background: linear-gradient(135deg, rgba(79, 70, 229, 0.05) 0%, rgba(99, 102, 241, 0.05) 100%);
+  border: 1px solid var(--card-border);
+}
+
+.kpi-icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  &.total {
+    background-color: rgba(79, 70, 229, 0.12);
+    color: var(--primary-color);
+  }
+  &.remaining {
+    background-color: rgba(34, 197, 94, 0.12);
+    color: var(--success-color);
+  }
+  &.pending {
+    background-color: rgba(249, 115, 22, 0.12);
+    color: var(--pending-color);
+  }
+  &.approved {
+    background-color: rgba(6, 182, 212, 0.12);
+    color: var(--info-color);
+  }
+}
+
+// Progress bar styles
+.progress-bar-container {
+  width: 100%;
+  height: 8px;
+  background-color: rgba(226, 232, 240, 0.8);
+  .dark-theme & {
+    background-color: rgba(31, 41, 55, 0.8);
+  }
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.8s ease-in-out;
+  
+  &.p-casual { background-color: var(--secondary-color); }
+  &.p-sick { background-color: var(--danger-color); }
+  &.p-annual { background-color: var(--primary-color); }
+  &.p-comp { background-color: var(--info-color); }
+}
+
+// SVG chart styles
+.svg-chart-container {
+  height: 200px;
+  
+  .chart-label {
+    fill: var(--text-muted);
+    font-size: 11px;
+    font-family: inherit;
+    font-weight: 500;
+  }
+}
+
+.chart-legend-bullet {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  &.legend-taken { background-color: var(--primary-color); }
+  &.legend-approved { background-color: var(--success-color); }
+}
+
+.pulse-point {
+  animation: pulse-soft 2s infinite ease-in-out;
+}
+
+// Hover row table styles
+.hover-bg-light {
+  transition: background-color 0.2s;
+  &:hover {
+    background-color: rgba(79, 70, 229, 0.015);
+  }
+}

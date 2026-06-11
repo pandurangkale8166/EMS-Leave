@@ -1,0 +1,177 @@
+<div class="apply-leave-container animate-fade-in">
+  
+  <!-- Page Header -->
+  <div class="d-flex align-items-center gap-2 mb-4">
+    <a routerLink="/employee/dashboard" class="btn btn-outline-secondary btn-icon-only border-0 text-muted rounded-circle">
+      <span class="material-symbols-outlined fs-5">arrow_back</span>
+    </a>
+    <div>
+      <h1 class="m-0 fs-4 fw-bold text-dark">Apply Leave</h1>
+      <p class="text-muted fs-8 m-0">Fill in the details to submit a new leave request</p>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    
+    <!-- Form Column -->
+    <div class="col-12 col-lg-8">
+      <div class="card lms-card p-4 shadow border-0">
+        <form [formGroup]="leaveForm" (ngSubmit)="onSubmit()">
+          
+          <!-- Leave Type Selector -->
+          <div class="mb-4">
+            <label class="form-label fs-8 fw-bold text-muted text-uppercase mb-2">Leave Type</label>
+            <div class="select-wrapper">
+              <select formControlName="leaveType" 
+                      class="form-select py-2.5 fs-7 border-light-subtle" 
+                      [class.is-invalid]="submitted() && f['leaveType'].errors"
+                      (change)="onLeaveTypeChange()">
+                <option value="" disabled selected>Select leave type</option>
+                <option *ngFor="let bal of balances()" [value]="bal.leaveType">
+                  {{ bal.leaveType }} ({{ bal.remaining }} days available)
+                </option>
+              </select>
+              <div class="invalid-feedback" *ngIf="submitted() && f['leaveType'].errors?.['required']">
+                Please select a leave type
+              </div>
+            </div>
+          </div>
+
+          <!-- Date Picker Range Row -->
+          <div class="row g-3 mb-4">
+            <div class="col-12 col-sm-6">
+              <label class="form-label fs-8 fw-bold text-muted text-uppercase mb-2">From Date</label>
+              <div class="input-group">
+                <span class="input-group-text bg-transparent border-end-0 border-light-subtle">
+                  <span class="material-symbols-outlined text-muted fs-5">calendar_today</span>
+                </span>
+                <input type="date" 
+                       formControlName="fromDate" 
+                       class="form-control border-start-0 border-light-subtle py-2 fs-7" 
+                       [class.is-invalid]="submitted() && f['fromDate'].errors"
+                       [min]="today"
+                       (change)="calculateDays()" />
+                <div class="invalid-feedback" *ngIf="submitted() && f['fromDate'].errors?.['required']">
+                  From date is required
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-sm-6">
+              <label class="form-label fs-8 fw-bold text-muted text-uppercase mb-2">To Date</label>
+              <div class="input-group">
+                <span class="input-group-text bg-transparent border-end-0 border-light-subtle">
+                  <span class="material-symbols-outlined text-muted fs-5">calendar_today</span>
+                </span>
+                <input type="date" 
+                       formControlName="toDate" 
+                       class="form-control border-start-0 border-light-subtle py-2 fs-7" 
+                       [class.is-invalid]="submitted() && f['toDate'].errors"
+                       [min]="f['fromDate'].value || today"
+                       (change)="calculateDays()" />
+                <div class="invalid-feedback" *ngIf="submitted() && f['toDate'].errors?.['required']">
+                  To date is required
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Computed Duration Badge & Warning alerts -->
+          <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 p-3 bg-light rounded-3 gap-2 border">
+            <div class="d-flex align-items-center gap-2">
+              <span class="material-symbols-outlined text-primary fs-5">schedule</span>
+              <span class="fs-7 fw-semibold text-dark">Total Requested Duration:</span>
+            </div>
+            <div class="text-end">
+              <span class="badge bg-primary fs-7 px-3 py-2 rounded-2">{{ requestedDays() }} Days</span>
+            </div>
+          </div>
+
+          <!-- Warning Alert for Insufficient Balance -->
+          <div class="alert alert-danger d-flex align-items-center gap-2 fs-7 mb-4 animate-fade-in" 
+               *ngIf="showBalanceWarning()">
+            <span class="material-symbols-outlined fs-5">warning</span>
+            <div>
+              <strong>Insufficient Balance!</strong> You only have <strong>{{ selectedLeaveRemaining() }} days</strong> available for {{ leaveForm.value.leaveType }}, but you requested <strong>{{ requestedDays() }} days</strong>.
+            </div>
+          </div>
+
+          <!-- Reason Text Area -->
+          <div class="mb-4">
+            <label class="form-label fs-8 fw-bold text-muted text-uppercase mb-2">Reason for Leave</label>
+            <textarea formControlName="reason" 
+                      rows="4" 
+                      class="form-control border-light-subtle fs-7 p-3" 
+                      placeholder="Please provide details about your leave request..."
+                      [class.is-invalid]="submitted() && f['reason'].errors"></textarea>
+            <div class="invalid-feedback" *ngIf="submitted() && f['reason'].errors?.['required']">
+              Reason for leave is required
+            </div>
+          </div>
+
+          <!-- Attachment Drag & Drop Mock Area -->
+          <div class="mb-4">
+            <label class="form-label fs-8 fw-bold text-muted text-uppercase mb-2">Attachment <span class="text-lowercase text-muted">(Optional)</span></label>
+            <div class="file-drop-zone p-4 rounded-3 text-center border border-2 border-dashed border-light-subtle position-relative"
+                 [class.has-file]="uploadedFileName()">
+              <input type="file" 
+                     class="position-absolute top-0 start-0 w-100 h-100 opacity-0 cursor-pointer"
+                     (change)="onFileSelected($event)" />
+              <div *ngIf="!uploadedFileName()">
+                <span class="material-symbols-outlined text-muted fs-1 mb-2">cloud_upload</span>
+                <h6 class="fs-7 fw-bold mb-1">Drag & Drop file here or <span class="text-primary">Browse</span></h6>
+                <span class="text-muted fs-9">Supports PDF, PNG, JPG (Max 5MB)</span>
+              </div>
+              <div *ngIf="uploadedFileName()" class="d-flex align-items-center justify-content-center gap-3">
+                <span class="material-symbols-outlined text-primary fs-1">description</span>
+                <div class="text-start">
+                  <h6 class="fs-7 fw-bold mb-1 text-truncate" style="max-width: 250px;">{{ uploadedFileName() }}</h6>
+                  <span class="text-muted fs-8">{{ uploadedFileSize() }}</span>
+                </div>
+                <button type="button" class="btn btn-outline-danger btn-sm border-0 rounded-circle p-1" (click)="removeFile($event)">
+                  <span class="material-symbols-outlined fs-5">delete</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="d-flex align-items-center justify-content-end gap-3 pt-3 border-top">
+            <a routerLink="/employee/dashboard" class="lms-btn lms-btn-secondary fs-7 py-2.5">Cancel</a>
+            <button type="submit" 
+                    class="lms-btn lms-btn-primary fs-7 py-2.5 px-4"
+                    [disabled]="isLoading() || showBalanceWarning()">
+              <span class="spinner-border spinner-border-sm me-2" role="status" *ngIf="isLoading()"></span>
+              <span>Submit Request</span>
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+
+    <!-- Quick Balance Summary Column -->
+    <div class="col-12 col-lg-4">
+      <div class="lms-card h-100">
+        <h4 class="fs-6 fw-bold mb-3 border-bottom pb-2">Active Leave Balances</h4>
+        
+        <div class="small-balances d-flex flex-column gap-3">
+          <div *ngFor="let bal of balances()" 
+               class="small-bal-item p-3 border rounded-3 d-flex align-items-center justify-content-between"
+               [class.active-selection]="leaveForm.value.leaveType === bal.leaveType">
+            <div>
+              <h5 class="fs-7 fw-bold m-0 text-dark">{{ bal.leaveType }}</h5>
+              <span class="text-muted fs-8 mt-1 d-block">Used: {{ bal.used }} days</span>
+            </div>
+            <div class="text-end">
+              <span class="d-block fw-bold fs-5 text-primary">{{ bal.remaining }}</span>
+              <span class="text-muted fs-9">Days Left</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>

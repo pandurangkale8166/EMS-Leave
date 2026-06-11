@@ -1,0 +1,35 @@
+// Local stylesheet for Admin Employees Component
+.avatar-sm {
+  width: 36px;
+  height: 36px;
+  object-fit: cover;
+}
+
+.hover-row {
+  transition: background-color 0.2s;
+  &:hover {
+    background-color: rgba(79, 70, 229, 0.015);
+  }
+}
+
+.form-control, .form-select {
+  &:focus {
+    border-color: var(--primary-color) !important;
+    box-shadow: none !important;
+  }
+}
+
+.search-input-group {
+  .input-group-text, .form-control {
+    transition: border-color 0.2s ease-in-out;
+  }
+  .form-control:focus {
+    box-shadow: none !important;
+    outline: none !important;
+  }
+  &:focus-within {
+    .input-group-text, .form-control {
+      border-color: var(--primary-color) !important;
+    }
+  }
+}

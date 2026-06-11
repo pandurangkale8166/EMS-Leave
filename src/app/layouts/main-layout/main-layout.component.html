@@ -1,0 +1,246 @@
+<div class="main-wrapper" [class.sidebar-collapsed]="isSidebarCollapsed()">
+
+  <!-- Left Sidebar (Desktop & Tablet) -->
+  <aside class="sidebar animate-fade-in">
+    <div class="sidebar-brand d-flex align-items-center justify-content-between">
+      <div class="brand-logo d-flex align-items-center gap-2">
+        <div class="logo-box">
+          <span class="material-symbols-outlined text-white fs-5">domain</span>
+        </div>
+        <span class="brand-text text-dark" *ngIf="!isSidebarCollapsed()">Leave Portal</span>
+      </div>
+      <button class="btn-toggle-sidebar d-none d-lg-flex" (click)="toggleSidebar()">
+        <span class="material-symbols-outlined fs-5">
+          {{ isSidebarCollapsed() ? 'keyboard_double_arrow_right' : 'keyboard_double_arrow_left' }}
+        </span>
+      </button>
+    </div>
+
+    <!-- Sidebar Navigation Menu -->
+    <nav class="sidebar-nav">
+      <ul class="nav-list">
+        <li class="nav-section-title" *ngIf="!isSidebarCollapsed()">MENU</li>
+
+        <li *ngFor="let item of navItems" [hidden]="!hasRole(item.roles)">
+          <a [routerLink]="[item.route]" routerLinkActive="active" class="nav-link"
+            [matTooltip]="isSidebarCollapsed() ? item.label : ''" matTooltipPosition="right">
+            <span class="material-symbols-outlined nav-icon">{{ item.icon }}</span>
+            <span class="nav-label" *ngIf="!isSidebarCollapsed()">{{ item.label }}</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Sidebar User Footer -->
+    <div class="sidebar-footer">
+      <a (click)="onLogout()" class="nav-link logout-link" [matTooltip]="isSidebarCollapsed() ? 'Logout' : ''"
+        matTooltipPosition="right">
+        <span class="material-symbols-outlined nav-icon text-danger">logout</span>
+        <span class="nav-label text-danger" *ngIf="!isSidebarCollapsed()">Logout</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <div class="content-area">
+
+    <!-- Top Navigation Bar -->
+    <header class="top-navbar d-flex align-items-center justify-content-between px-4 animate-fade-in">
+
+      <!-- Page title & Mobile sidebar menu toggle -->
+      <div class="d-flex align-items-center gap-3">
+        <button class="mobile-toggle-btn d-flex d-lg-none" (click)="toggleMobileDrawer()">
+          <span class="material-symbols-outlined">menu</span>
+        </button>
+        <div class="page-title-box">
+          <h2 class="m-0 fs-5 text-dark fw-bold">Leave Management System</h2>
+        </div>
+      </div>
+
+      <!-- Top Navigation Right Controls -->
+      <div class="d-flex align-items-center gap-3">
+
+        <!-- Global Search bar (Desktop) -->
+        <div class="search-bar d-none d-md-flex align-items-center px-3 gap-2">
+          <span class="material-symbols-outlined text-muted">search</span>
+          <input type="text" placeholder="Search employee, leave type..."
+            class="bg-transparent border-0 outline-none w-100" />
+        </div>
+
+        <!-- Dark Mode Toggle -->
+        <button class="control-btn" (click)="toggleDarkMode()" matTooltip="Toggle theme">
+          <span class="material-symbols-outlined fs-5 text-muted">
+            {{ isDarkMode() ? 'light_mode' : 'dark_mode' }}
+          </span>
+        </button>
+
+        <!-- Notifications Menu -->
+        <button class="control-btn position-relative" [matMenuTriggerFor]="notifMenu" matTooltip="Notifications">
+          <span class="material-symbols-outlined fs-5 text-muted" [matBadge]="unreadNotificationCount()"
+            matBadgeColor="warn" [matBadgeHidden]="unreadNotificationCount() === 0">
+            notifications
+          </span>
+        </button>
+        <mat-menu #notifMenu="matMenu" xPosition="before" class="notification-dropdown">
+          <!-- Dropdown Header -->
+          <div class="dropdown-header d-flex justify-content-between align-items-center px-4 py-3"
+            (click)="$event.stopPropagation()">
+            <span class="fw-bold text-dark fs-6">Notifications</span>
+            <button class="btn btn-sm btn-link text-decoration-none p-0 fw-bold fs-7.5"
+              style="color: var(--primary-color);"
+              (click)="markNotificationsRead()">Mark all as read</button>
+          </div>
+          <div class="dropdown-divider m-0"></div>
+          
+          <!-- Dropdown List Area -->
+          <div class="notification-list" style="max-height: 380px; overflow-y: auto; width: 400px;">
+            <div class="text-center py-5 text-muted" *ngIf="notifications().length === 0">
+              <span class="material-symbols-outlined fs-2 d-block mb-2 text-muted">notifications_off</span>
+              <small class="fs-8">No notifications found</small>
+            </div>
+            
+            <div *ngFor="let notif of notifications()" 
+                 class="notification-item d-flex align-items-start gap-3 px-4 py-3 border-bottom border-light-subtle" 
+                 [class.unread]="!notif.read"
+                 (click)="$event.stopPropagation()">
+              
+              <!-- Left side: dynamic soft avatar circle with dynamic material symbol icon -->
+              <div class="notif-avatar-circle d-flex align-items-center justify-content-center flex-shrink-0" 
+                   [ngClass]="getNotifCircleClass(notif)">
+                <span class="material-symbols-outlined fs-5">
+                  {{ getNotifIcon(notif) }}
+                </span>
+              </div>
+              
+              <!-- Center: Title & Description message -->
+              <div class="flex-grow-1 min-w-0">
+                <h6 class="m-0 fs-7.5 fw-bold text-dark lh-sm">{{ notif.title }}</h6>
+                <p class="m-0 fs-8 text-muted text-wrap text-break mt-1 lh-base">{{ notif.message }}</p>
+              </div>
+
+              <!-- Right side: Timestamp + blue solid unread dot indicator -->
+              <div class="d-flex flex-column align-items-end gap-2 flex-shrink-0 pt-0.5" style="min-width: 70px;">
+                <span class="text-muted fs-9 text-nowrap">{{ notif.time }}</span>
+                <span class="unread-blue-dot" *ngIf="!notif.read"></span>
+              </div>
+              
+            </div>
+          </div>
+          
+          <!-- Dropdown Footer -->
+          <div class="dropdown-footer text-center py-2.5 bg-light-subtle border-top" (click)="$event.stopPropagation()">
+            <button class="btn btn-sm btn-link text-decoration-none fw-bold fs-8" style="color: var(--primary-color);">
+              View all notifications
+            </button>
+          </div>
+        </mat-menu>
+
+        <!-- Active User Profile Dropdown -->
+        <div class="user-dropdown-trigger d-flex align-items-center gap-2" [matMenuTriggerFor]="profileMenu">
+          <img [src]="user()?.avatar" alt="Avatar" class="profile-avatar border border-2 border-primary-subtle" />
+          <div class="user-details d-none d-md-block">
+            <span class="user-name text-dark fw-semibold d-block lh-sm">{{ user()?.name }}</span>
+            <span class="user-role text-muted fs-8 text-capitalize lh-sm">{{ user()?.role }}</span>
+          </div>
+          <span class="material-symbols-outlined text-muted fs-6 d-none d-md-block">keyboard_arrow_down</span>
+        </div>
+        <mat-menu #profileMenu="matMenu" xPosition="before" class="profile-dropdown">
+          <div class="p-3 d-flex align-items-center gap-2 border-bottom" (click)="$event.stopPropagation()">
+            <img [src]="user()?.avatar" alt="Avatar" class="avatar-large" />
+            <div>
+              <h6 class="m-0 fw-bold text-dark">{{ user()?.name }}</h6>
+              <small class="text-muted">{{ user()?.email }}</small>
+              <span class="badge lms-badge mt-2" [class.approved]="user()?.role === 'admin'"
+                [class.info]="user()?.role === 'employee'">
+                {{ user()?.role }}
+              </span>
+            </div>
+          </div>
+          <button mat-menu-item [routerLink]="[user()?.role === 'admin' ? '/admin/dashboard' : '/employee/profile']">
+            <span class="material-symbols-outlined me-2 text-muted">person</span>
+            <span>My Profile</span>
+          </button>
+          <button mat-menu-item [routerLink]="['/employee/settings']">
+            <span class="material-symbols-outlined me-2 text-muted">settings</span>
+            <span>Settings</span>
+          </button>
+          <div class="dropdown-divider"></div>
+          <button mat-menu-item (click)="onLogout()" class="text-danger">
+            <span class="material-symbols-outlined me-2 text-danger">logout</span>
+            <span class="fw-semibold">Logout</span>
+          </button>
+        </mat-menu>
+
+      </div>
+    </header>
+
+    <!-- Main Page Component Router View -->
+    <main class="page-container p-4 animate-fade-in">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+
+  <!-- Slide-in Drawer Mobile Navigation Drawer overlay -->
+  <div class="mobile-drawer-overlay" [class.show]="isMobileDrawerOpen()" (click)="toggleMobileDrawer()"></div>
+  <aside class="mobile-drawer" [class.show]="isMobileDrawerOpen()">
+    <div class="p-3 d-flex align-items-center justify-content-between border-bottom">
+      <div class="brand-logo d-flex align-items-center gap-2">
+        <div class="logo-box">
+          <span class="material-symbols-outlined text-white fs-5">domain</span>
+        </div>
+        <span class="brand-text text-dark fw-bold">LMS Portal</span>
+      </div>
+      <button class="mobile-close-btn" (click)="toggleMobileDrawer()">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <div class="p-3 d-flex align-items-center gap-2 bg-light border-bottom">
+      <img [src]="user()?.avatar" alt="Avatar" class="profile-avatar" />
+      <div>
+        <h6 class="m-0 fw-bold text-dark">{{ user()?.name }}</h6>
+        <small class="text-muted text-capitalize">{{ user()?.role }} View</small>
+      </div>
+    </div>
+    <nav class="p-2">
+      <ul class="nav-list list-unstyled m-0">
+        <li *ngFor="let item of navItems" [hidden]="!hasRole(item.roles)">
+          <a [routerLink]="[item.route]" routerLinkActive="active"
+            class="nav-link d-flex align-items-center gap-2 p-3 text-decoration-none rounded"
+            (click)="toggleMobileDrawer()">
+            <span class="material-symbols-outlined nav-icon">{{ item.icon }}</span>
+            <span class="nav-label text-dark">{{ item.label }}</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+    <div class="p-3 mt-auto border-top">
+      <a (click)="onLogout()"
+        class="nav-link d-flex align-items-center gap-2 text-danger p-3 text-decoration-none rounded">
+        <span class="material-symbols-outlined nav-icon">logout</span>
+        <span>Logout</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Bottom Mobile navigation bar (Desktop/Tablet hidden) -->
+  <div class="mobile-nav-bar animate-fade-in d-flex d-lg-none">
+    <a [routerLink]="[user()?.role === 'admin' ? '/admin/dashboard' : '/employee/dashboard']" routerLinkActive="active"
+      class="mobile-nav-item">
+      <span class="material-symbols-outlined">dashboard</span>
+      <span>Home</span>
+    </a>
+    <a [routerLink]="['/employee/apply-leave']" routerLinkActive="active" class="mobile-nav-item">
+      <span class="material-symbols-outlined">add_circle</span>
+      <span>Apply</span>
+    </a>
+    <a [routerLink]="['/employee/calendar']" routerLinkActive="active" class="mobile-nav-item">
+      <span class="material-symbols-outlined">calendar_month</span>
+      <span>Calendar</span>
+    </a>
+    <a (click)="toggleMobileDrawer()" class="mobile-nav-item">
+      <span class="material-symbols-outlined">menu</span>
+      <span>More</span>
+    </a>
+  </div>
+
+</div>

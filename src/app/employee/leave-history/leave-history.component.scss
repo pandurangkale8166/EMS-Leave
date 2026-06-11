@@ -1,0 +1,45 @@
+// Local styling variables for Leave History Component
+.search-input-group {
+  .input-group-text, .form-control {
+    transition: border-color 0.2s ease-in-out;
+  }
+  .form-control:focus {
+    box-shadow: none !important;
+    outline: none !important;
+  }
+  &:focus-within {
+    .input-group-text, .form-control {
+      border-color: var(--primary-color) !important;
+    }
+  }
+}
+
+.form-select {
+  &:focus {
+    border-color: var(--primary-color) !important;
+    box-shadow: none !important;
+  }
+}
+
+.bullet-type {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  
+  &.b-casual { background-color: var(--secondary-color); }
+  &.b-sick { background-color: var(--danger-color); }
+  &.b-annual { background-color: var(--primary-color); }
+  &.b-comp { background-color: var(--info-color); }
+}
+
+.hover-row {
+  transition: background-color 0.2s;
+  &:hover {
+    background-color: rgba(79, 70, 229, 0.015);
+  }
+}
+
+.italic {
+  font-style: italic;
+}
